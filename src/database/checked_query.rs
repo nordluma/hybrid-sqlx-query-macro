@@ -10,15 +10,15 @@ use crate::database::SqliteQueryFromRowExt;
 macro_rules! check_query {
     ($sql:literal) => {{
         // Compile-time check
-        let _check = sqlx::query!($sql);
+        let checked_query = sqlx::query!($sql).sql();
 
-        $crate::database::CheckedQuery::new(sqlx::query($sql))
+        $crate::database::CheckedQuery::new(sqlx::query(checked_query))
     }};
     ($sql:literal, $($param:expr),+ $(,)?) => {{
         // Compile-time check with parameters
-        let _check = sqlx::query!($sql, $($param),+);
+        let checked_query = sqlx::query!($sql, $($param),+).sql();
 
-        let query = sqlx::query($sql)
+        let query = sqlx::query(checked_query)
         $(.bind($param))+;
 
         $crate::database::CheckedQuery::new(query)
